@@ -1,0 +1,16 @@
+{
+  "name": "ea-modeling",
+  "version": "0.1.0",
+  "description": "Anbindung der Modellierungsplattform Sparx Systems Enterprise Architect an Claude Code.",
+  "author": {
+    "name": "oalt"
+  },
+  "license": "MIT",
+  "keywords": [
+    "enterprise-architect",
+    "sparx",
+    "modeling",
+    "uml",
+    "mcp"
+  ]
+}

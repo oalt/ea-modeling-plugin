@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "enterprise-architect": {
+      "type": "stdio",
+      "command": "${CLAUDE_PLUGIN_ROOT}/server/ea-mcp-server.exe",
+      "args": []
+    }
+  }
+}
