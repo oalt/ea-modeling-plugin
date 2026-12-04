@@ -1,0 +1,4 @@
+[submodule "ea-modeling/skills/ea-uml-modeling"]
+	path = ea-modeling/skills/ea-uml-modeling
+	url = https://github.com/oalt/ea-uml-modeling-skill.git
+	branch = main
