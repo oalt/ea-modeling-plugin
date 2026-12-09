@@ -8,25 +8,22 @@ Claude Code Plugin zur Anbindung von Sparx Systems Enterprise Architect (EA) üb
 ea-modeling/
 ├── .claude-plugin/
 │   └── plugin.json    Plugin-Manifest
-├── .mcp.json          MCP-Server-Konfiguration
+├── .mcp.json          MCP-Server-Konfiguration (Entwicklungsversion, siehe unten)
 ├── agents/            Subagenten (noch leer)
 ├── skills/            Skills (Git-Submodule)
 └── README.md
 ```
 
-## MCP-Server
+## Entwicklung und Test
 
-Die eingecheckte `.mcp.json` ist immer die Release-Konfiguration: Sie startet den Server
-`enterprise-architect` als NuGet-Paket über `dnx` (benötigt das .NET-10-SDK).
+Zum Entwickeln wird dieser Ordner direkt benutzt, es wird nichts kopiert. Die eingecheckte `.mcp.json`
+startet den MCP-Server aus dem Quellbaum des Repositorys MCP4EA (`dotnet run`, Pfad relativ zu
+`${CLAUDE_PLUGIN_ROOT}`). Sie funktioniert deshalb nur, wenn dieses Plugin als Submodul im Repository
+MCP4EA liegt. Der Server wird bei jedem Start der Sitzung bei Bedarf neu gebaut, ein Aufruf eines
+Build-Skripts ist nicht nötig. Skills und Manifest werden ebenfalls direkt aus diesem Ordner gelesen.
 
-Das Paket ist noch nicht veröffentlicht, die Version `0.0.0` ist ein Platzhalter.
-
-## Lokal testen
-
-Für die Entwicklung wird die `.mcp.json` nicht geändert. Im Wurzelverzeichnis des
-Repositorys MCP4EA erzeugt ein Skript eine lokale Kopie des Plugins mit eigenem Server-Build:
-
-Einmalig den EaServer bauen und die Windows-Aufgabe registrieren, die ihn bei Bedarf startet:
+Einmalig den EaServer bauen und die Windows-Aufgabe registrieren, die ihn bei Bedarf startet
+(im Wurzelverzeichnis von MCP4EA):
 
 ```powershell
 dotnet build .\src\MDD4All.MCP4EA.EaServer\src\MDD4All.MCP4EA.EaServer\MDD4All.MCP4EA.EaServer-dev.csproj
@@ -36,25 +33,33 @@ dotnet build .\src\MDD4All.MCP4EA.EaServer\src\MDD4All.MCP4EA.EaServer\MDD4All.M
 .\register-easerver-task.ps1
 ```
 
-Danach die Entwicklungskopie erzeugen und testen:
+**Claude-Desktop-App:** Die Datei `.claude-plugin/marketplace.json` im Wurzelverzeichnis von MCP4EA
+ist ein lokaler Marketplace, der auf diesen Ordner zeigt. Aktiviert wird er in
+`.claude/settings.local.json` über `extraKnownMarketplaces` (Quelle `directory` mit dem Pfad des
+Wurzelverzeichnisses) und `enabledPlugins` (`ea-modeling@mcp4ea-dev`). Danach eine neue Sitzung im
+Wurzelverzeichnis starten.
+
+**CLI:**
 
 ```powershell
-.\build-dev-plugin.ps1
+claude --plugin-dir .\ea-modeling-plugin\ea-modeling
 ```
 
-```powershell
-claude --plugin-dir .\artifacts\dev-plugin\ea-modeling
-```
+Mit `/mcp` lässt sich prüfen, ob der MCP-Server verbunden ist.
 
-In der Claude-Desktop-App ersetzt ein lokaler Marketplace den Parameter `--plugin-dir`: Die Datei
-`.claude-plugin/marketplace.json` im Wurzelverzeichnis von MCP4EA verweist auf die Entwicklungskopie.
-Aktiviert wird sie in `.claude/settings.local.json` über `extraKnownMarketplaces` (Quelle `directory`
-mit dem Pfad des Wurzelverzeichnisses) und `enabledPlugins` (`ea-modeling@mcp4ea-dev`).
-
-Den EaServer startet der MCP-Server beim ersten Zugriff selbst über die Aufgabe. Mit `/mcp` lässt
-sich prüfen, ob der MCP-Server verbunden ist. Vor einem erneuten Lauf des Skripts die Testsitzung
-beenden. Vor einem neuen Build des EaServers die Aufgabe stoppen:
+| Änderung an | Wirksam |
+|---|---|
+| Skill, Manifest | in einer neuen Sitzung |
+| MCP-Server | in einer neuen Sitzung, der Build läuft beim Start. Läuft noch eine andere Sitzung mit diesem Plugin, sind die DLLs gesperrt und der Start schlägt fehl |
+| EaServer | Aufgabe stoppen, neu bauen, Sitzung neu starten |
 
 ```powershell
 Stop-ScheduledTask -TaskName MCP4EA-EaServer
 ```
+
+## Release
+
+Die Entwicklungsversion ist nicht zur Verteilung gedacht. Ein später angelegtes Skript soll aus diesem
+Ordner eine verteilbare Version erzeugen: eigene `.mcp.json`, die den Server als NuGet-Paket über `dnx`
+startet (benötigt das .NET-10-SDK, Beispiel `"command": "dnx", "args": ["MDD4All.MCP4EA.Server@<Version>", "--yes"]`),
+kopierte Skills ohne Git-Verwaltung und eine gesetzte Versionsnummer.

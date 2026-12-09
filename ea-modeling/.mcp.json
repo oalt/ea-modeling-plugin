@@ -2,8 +2,21 @@
   "mcpServers": {
     "enterprise-architect": {
       "type": "stdio",
-      "command": "dnx",
-      "args": ["MDD4All.MCP4EA.Server@0.0.0", "--yes"]
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--project",
+        "${CLAUDE_PLUGIN_ROOT}/../../src/MDD4All.MCP4EA.Server/src/MDD4All.MCP4EA.Server/MDD4All.MCP4EA.Server-dev.csproj",
+        "--no-launch-profile",
+        "-v",
+        "q",
+        "--nologo",
+        "--",
+        "--ea-server-url",
+        "http://localhost:5295",
+        "--ea-server-task",
+        "MCP4EA-EaServer"
+      ]
     }
   }
 }
