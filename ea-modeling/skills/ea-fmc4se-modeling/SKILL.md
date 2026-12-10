@@ -1,6 +1,6 @@
 ---
 name: ea-fmc4se-modeling
-description: Modeling with FMC4SE (Fundamental Modeling Concepts for Systems Engineering), an MDG Technology for Sparx Enterprise Architect, through the enterprise-architect MCP server's tools. Covers what FMC models express (compositional structure with active and passive system components, channels and storages; FMC4SE implements only this compositional structure), how FMC4SE models channels between ports, how an FMC diagram is created and recognised in EA (type Object plus MDGDgm in StyleEx), and which parts are not yet supported by the tools. Use this skill whenever the user asks for an FMC diagram, FMC4SE, FMC block diagram, "Fundamental Modeling Concepts", or wants to model system structure with agents, storages and channels in EA. For plain UML (classes, components, activities) use the ea-uml-modeling skill instead; this skill builds on its tool conventions (sequential writes, layout coordinates, z-order, no reloading during a session).
+description: Modeling with FMC4SE (Fundamental Modeling Concepts for Systems Engineering), an MDG Technology for Sparx Enterprise Architect, through the enterprise-architect MCP server's tools. Covers what FMC models express (compositional structure with active and passive system components, channels and storages; FMC4SE implements only this compositional structure), how FMC4SE models channels between ports, how an FMC diagram is created and recognised in EA (type Object plus MDGDgm in StyleEx), and which parts are not yet supported by the tools. Use this skill whenever the user asks for an FMC diagram, FMC4SE, FMC block diagram, "Fundamental Modeling Concepts", or wants to model system structure with agents, storages and channels in EA, or an effect chain (Wirkkette) such as a sensor signal chain or actuator chain. For plain UML (classes, components, activities) use the ea-uml-modeling skill instead; this skill builds on its tool conventions (sequential writes, layout coordinates, z-order, no reloading during a session).
 ---
 
 # Modeling with FMC4SE
@@ -40,8 +40,8 @@ The vocabulary of the block diagram (compositional structure) is the part to kno
 - **Access**: an agent reads from, writes to, or reads and writes a storage; the arrow shows the direction of
   the information flow, not of control.
 
-The exact element types the MDG Technology offers for these roles (and what they are called) are **(open)**:
-read them from the user's model, don't assume the names above are the technology's types.
+The element types EA stores for components, ports and connections are verified, those for storages and access are
+**(open)**: see the table under "Finding the technology's element types".
 
 ### What FMC4SE does differently (from the FMC4SE project page, https://mdd4all.de/fmc4se/)
 
@@ -52,12 +52,11 @@ read them from the user's model, don't assume the names above are the technology
   **port**. Reason: the interfaces stay defined on the component itself, so a component can be cut out of a
   larger system without losing its interfaces. Model a channel therefore as a connector between **ports** of the
   two components (embedded `Port` elements, see "Ports on the edge of their element" in `ea-uml-modeling`),
-  not as a connector between the components themselves. **(open)** which connector type the technology uses.
+  not as a connector between the components themselves. For the connector type see "Ports and connections".
 - **Type and instance.** Components have a type (class) and an instance concept. A new type is stored in a central **type library** as a `Class`
   element (for components) or an `Interface` element (for interfaces). When creating components through the
   tools, reuse an existing type from that library (`search_elements`) before creating a new one, and set the
-  type the same way the library's existing components do. **(open)** how the type is stored on the instance
-  (see the Property Type note in `MCP-Server-Aenderungen.md`, point 1).
+  type the same way the library's existing components do (see "Type and name of a component").
 - **Kind by color.** A component's *Kind* (examples: electronics, software, mechanics; the page uses the German
   Elektronik, Software, Mechanik) is shown by color, so software and hardware can be told apart at a glance.
   The Kind is stored in the tagged value `Type` of the component (see "Kind of a component" below).
@@ -73,11 +72,35 @@ Rules of thumb for choosing between the notions:
 - Keep one diagram to one level of detail. Refine an agent in its own diagram rather than nesting everything in
   one.
 
+## What an architecture representation needs
+
+**(from the user)** FMC4SE can show many structural aspects of systems, not only effect chains, for example
+**layered architectures** (then **without ports**) and **circuit-diagram-like structures**. The elements are always
+the same:
+
+- **components**,
+- **ports**,
+- **connections between the ports**.
+
+An architecture representation needs nothing more. **(from the user) This applies to the AV** (Architectural View,
+see "Naming of diagrams"): an AV holds only components, ports and the connections between the ports, whether it
+shows an effect chain, a layered architecture or a circuit-like structure. So express a new kind of structure with these three, and don't
+introduce further element or connector types for it. (Relations such as Composition in the DV or `referenceOf` in
+the CAV describe how components belong together; they come on top in those views.)
+
+**Layered architecture (verified in the image export, layout confirmed by the user).** Example
+"MVVM Application" under "FMC Test": layers `View`, `View Model`, `Model`, all Kind `Software`.
+- No ports and no connections; the order of the layers is shown by stacking them, the highest layer on top.
+- AV: outer component `160, -50, 600 x 340`; layers `540 x 80` at `left = 190`, `top = -90, -180, -270`.
+- Package structure, type classes, Compositions and a DV as for any other architecture.
+
+**(open)** The user hasn't shown yet how a circuit-like structure is laid out. Ask before building the first one.
+
 ## How an FMC diagram looks in EA
 
 - A FMC diagram has EA diagram type **`Object`**, and `StyleEx` holds the entry **`MDGDgm="FMC4SE::FMC4SE;"`**
   that marks it as an FMC diagram of the MDG Technology (technology id `FMC4SE`, diagram `FMC4SE`).
-- The user's test model contains a hand-made reference diagram, **"Thermometer AV"** (formerly "FMC Test Example") in the package
+- The user's test model contains a hand-made reference diagram, **"Weather Station AV"** (formerly "Thermometer AV" and "FMC Test Example") in the package
   "FMC Test" (under "System Model"). Use it as the reference when you need to know what a correct FMC diagram
   stores. Read it, don't change it without being asked.
 
@@ -102,10 +125,10 @@ create_diagram(parentPackageGuid, name, diagramType: "FMC4SE::FMC4SE")
 
 ## Finding the technology's element types
 
-The tools take element and connector types as strings. For FMC4SE elements these are likely to use the
-`<Technology>::<Type>` form (for example for `create_element`'s `type`) or a base type plus a stereotype. **(open)**
-To find out which, in this order:
-1. Read the user's reference diagram "Thermometer AV" (`ea://diagram/{guid}` and its elements) if it contains
+The tools take element and connector types as strings. **(verified)** FMC4SE components, ports and connections use
+a base type plus a stereotype, as described below and listed in the table at the end of the section. For anything
+not in the table (storages, access) the types are **(open)**; to find them out, in this order:
+1. Read the user's reference diagram "Weather Station AV" (`ea://diagram/{guid}` and its elements) if it contains
    elements: their `Type` and `Stereotype` show exactly what EA stores.
 2. Look for existing elements with `search_elements` or `get_package_tree` and reuse their types and stereotypes.
 3. Ask the user for the type names from the technology's toolbox.
@@ -157,11 +180,6 @@ A component gets a **name only if there are several components of the same type*
 create the component with a temporary one, set the classifier, then clear the name, and only name it when a
 second component of the same type shows up (then name both).
 
-> **WARNING (open, not working yet):** setting this tag with `set_tagged_value` did **not** produce the correct
-> result in EA, the user confirmed that the value was not set correctly. Don't rely on the section below until the
-> cause is found. Observed: the API returned no tagged values at all for a fresh `agent` element, although EA
-> showed the profile's tagged values to the user; after `set_tagged_value` only the one tag we set was listed.
-
 **Kind of a component: tagged value `Type`.** Every FMC4SE component has the tagged value `Type`
 that holds its kind, which the technology shows by color. Allowed values (as given by the user):
 
@@ -169,19 +187,17 @@ that holds its kind, which the technology shows by color. Allowed values (as giv
 |---|---|
 | `Standard` | components without a more specific kind |
 | `Software` | software |
-| `Chain` | (open) exact meaning not yet confirmed |
+| `Chain` | capsule of an effect chain, see "Effect chains" |
 | `Electronic` | electronics |
 | `Mechanical` | mechanics |
-| `Web Service` | web services (note the space) |
+| `WebService` | web services (no space) |
 
-Tested so far: `Software` on "Temperature Signal Processing" and `Electronic` on "A/D Converter".
+**(verified)** A new `agent` element already carries the profile tags `Type` (default `Standard`) and
+`Multiplicity` (default `Single`), and `set_tagged_value` overwrites `Type` without creating a second tag.
 
 Set it with `set_tagged_value(elementGuid, tag: "Type", value: "Software")`, spelled exactly as in the table.
 When the user doesn't say what kind a component is, ask or leave the value as it is (`Standard`); don't guess.
 Don't confuse this tag with the element's EA `Type` (`Object`): the tag is a tagged value of the profile.
-**(open)** `set_tagged_value` creates the tag if it doesn't exist yet. The result of a call only listed this one tag,
-so it is not confirmed whether it fills the tag the profile prepared or creates a second one. Ask the user to
-check this in EA once per model, and note the result here.
 
 **(rule from the user) Components are never nested in the model tree.** Sub-components of a component (e.g.
 `Temperature Sensor`, `Temperature Signal Processing` and `A/D Converter` inside a `Thermometer`) are
@@ -224,7 +240,7 @@ the result with the exported image.
 standardized package structure:
 
 ```
-<Topic>                  stereotype "fctsys" (Function or System), name describes the content, e.g. "Thermometer"
+<Topic>                  stereotype "fctsys" (Function or System), name describes the content, e.g. "Weather Station"
 └─ <Abstraction level>   stereotype "abstraction level", e.g. "Logical Architecture" or "Physical Architecture"
    ├─ Diagrams           stereotype "diagrams", name "Diagrams"
    └─ Structural Elements  stereotype "structural elements", name "Structural Elements"
@@ -242,9 +258,11 @@ standardized package structure:
 
 **(rule from the user) Naming of diagrams.** The name of an FMC4SE diagram says which view it shows:
 - A diagram with components, ports and the connections between the ports is an **Architectural View**: name
-  **`<Topic> AV`**, e.g. "Thermometer AV".
+  **`<Topic> AV`**, e.g. "Weather Station AV".
 - A diagram with the decomposition tree (the hierarchy of the components, connected by Compositions) is a
-  **Decomposition View**: name **`<Topic> DV`**, e.g. "Thermometer DV".
+  **Decomposition View**: name **`<Topic> DV`**, e.g. "Weather Station DV".
+- A diagram with reference components and their originals is a **Component Allocation View**: name
+  **`<Topic> CAV`**, see "Referencing a component from another place".
 `<Topic>` is the system or component the diagram is about. Use these names for new diagrams. Rename an existing
 diagram only when the user asks for it.
 
@@ -271,10 +289,14 @@ diagram only when the user asks for it.
   **move one of the ports** vertically along the edge, move the port it is connected to by the same amount (so the
   connector stays straight) and set the label offsets again. Offsets have no fixed values (see "Port label
   position" in `ea-uml-modeling`): check the result visually at the end and adjust in small steps.
+- **(verified in the image export) Starting values for `labelOffsetX`:** offset `0` places the label differently
+  from any other value, so don't extrapolate from it. For non-zero values 1 unit is about 1.3 px in the export.
+  Inner input port on a left edge: `20` (independent of the text length). Outer output port on a right edge:
+  `22`. Inner output port on a right edge: `0` for short texts, about `-80` for a long one such as
+  "Air Pressure Value". Outer input port on a left edge: `0`.
 
-Note that the exported diagram image (`ea://diagram/{guid}/image`) doesn't show the FMC
-rendering (it shows a plain box labeled `Name:`), so judge the result by the element's stereotype and tagged
-values, or ask the user to look at it in EA.
+**(verified)** The exported diagram image (`ea://diagram/{guid}/image`) shows the FMC rendering, including the
+Kind colors (`Chain` orange, `Electronic` green, `Software` blue), so use it to check the result.
 
 | FMC notion | Element/connector type in EA | Stereotype | Verified |
 |---|---|---|---|
@@ -283,6 +305,191 @@ values, or ask the user to look at it in EA.
 | Port of a component (channel end) | `Port` (embedded) | `channel` | yes |
 | Connection between two ports | `Connector` | `access type` | yes |
 | Read / write access | (open) | (open) | no |
+
+## Which components may contain which (rules from the user)
+
+These rules apply in general, to the nesting on diagrams and to the Compositions:
+
+| Containing component (Kind) | Allowed subcomponents (Kind) | Where it may be used |
+|---|---|---|
+| `Chain` | all component Kinds | **only in the logical architecture** |
+| `Electronic` | only `Electronic` | |
+| `Software` | only `Software` | |
+
+- **`Standard` is always allowed** as a subcomponent, whatever the Kind of the containing component. It does not
+  yet say what sort of system component it is (hardware, software etc.).
+
+- Never create a `Chain` in an abstraction level other than the logical architecture (e.g. not in
+  "Physical Architecture").
+- Check the Kinds before drawing a component inside another one or creating a Composition. If a request would
+  break a rule, say so and ask instead of modeling it.
+- If the model already contains a violation, tell the user; don't change it on your own.
+- **(open)** No rules have been given for `Standard`, `Mechanical` and `WebService` as containing components:
+  ask the user.
+
+## Interfaces between software and hardware
+
+**(rule from the user)** An interface between software and hardware is **always a `Register`**, in both directions.
+The register realises the duality of the two: for the software it is a variable, for the hardware it is flip-flops.
+
+- Both ports of a connection between a `Software` component and a hardware component (`Electronic` etc.) get the
+  library `Interface` **`Register`** as their type. Don't invent a signal-specific interface there.
+- This doesn't apply to hardware ↔ hardware (e.g. `Voltage`), software ↔ software (e.g. `Display Value`) or
+  physical signals of the environment.
+
+## Effect chains (Wirkketten)
+
+**(rule from the user)** In the logical architecture, system components that work together to realise one function
+are often modeled as an **effect chain** (German "Wirkkette"). Mechatronic systems typically have **sensor signal
+chains** and **actuator chains**. A chain is one logical architecture element that encapsulates its parts: a
+component with **Kind `Chain`**.
+
+**Sensor signal chain.** It turns a physical quantity of the environment into a software variable:
+
+| Part | Kind | Input port (interface) | Output port (interface) |
+|---|---|---|---|
+| `<Quantity> Sensor Chain` (the capsule) | `Chain` | `Environment <Quantity>` | `<Quantity> Value` |
+| `<Quantity> Sensor` | `Electronic` or `Standard` (ask) | `Environment <Quantity>` | electrical signal, e.g. `Voltage` |
+| signal processing hardware, e.g. `A/D Converter` | `Electronic` | `Voltage` | `Register` |
+| `<Quantity> Signal Processing` | `Software` | `Register` | `<Quantity> Value` |
+
+- The capsule has **both** ports on its outer frame: the physical input on the left and the software value on the
+  right. Connect outer input → sensor, sensor → hardware → software, software → outer output.
+- Build it with the normal rules: package structure `fctsys` …, one AV and one DV diagram, one Composition from
+  each of the three parts to the capsule.
+- Reuse generic types and interfaces of the library (`A/D Converter`, `Voltage`, `Register`); only the
+  quantity-specific ones are new.
+- Examples in the user's test model, under "FMC Test" → "System Construction Kit": the packages "Air Pressure Sensor Chain" and "Temperature
+  Sensor Chain". "Weather Station" (formerly "Thermometer") shows how chains are combined into a system:
+  references to both sensor chains (input side, stacked), a `Software` component `Application` as the link with one
+  input port per sensor value, and a reference to the "LC Display Chain" (output side), connected from the system's
+  outer input ports to its outer output port.
+
+**Actuator chain.** (rule from the user) It turns a software signal into something physical, e.g. a display or a
+motion. Its structure is **software → hardware**. Example "LC Display Chain":
+
+| Part | Kind | Input port (interface) | Output port (interface) |
+|---|---|---|---|
+| `LC Display Chain` (the capsule) | `Chain` | `Display Value` | `Visual Information` |
+| `Display Driver Software` | `Software` | `Display Value` | `Register` |
+| `LC Display` | `Electronic` | `Register` | `Visual Information` |
+
+- The same rules as for a sensor chain apply (ports on the capsule, package structure, AV, DV, Compositions).
+- The hardware Kind depends on the part (`Electronic`, `Mechanical`, or `Standard` while undecided).
+- **(verified) Layout:** AV: capsule `290, -50, 540, 220`; software `320, -120, 200, 110`; hardware
+  `600, -120, 200, 110`; port pairs at `top = -148`, `-188`, `-148`. DV: capsule `340, -40, 200, 80`; parts `210`
+  and `470` at `top = -200`, each `200 x 80`.
+
+**(verified) Layout that renders well for a chain** (left, top, width, height):
+- AV: capsule `290, -50, 780, 220`; sensor `320, -120, 200, 110`; hardware `600, -120, 160, 110`; software
+  `840, -120, 200, 110`. Port pairs alternate between the heights `top = -148` and `top = -188`, so every
+  connector is straight and the labels don't collide. Z-order: ports in front (lowest `sequence`), then the parts,
+  the capsule last.
+- DV: capsule `340, -40, 200, 80`; parts `80`, `340` and `600` at `top = -200`, each `200 x 80`.
+
+## Referencing a component from another place
+
+**(rule from the user)** A model has no hyperlink-like references. When a component that is defined elsewhere
+(e.g. an effect chain) is to be used somewhere, don't reuse the original element there. Build a **reference
+copy** instead; the original is only referenced, while the copy is a part of the using component:
+
+1. Create a copy of the **outermost component** of the original in the "Structural Elements" package of the place
+   where the reference is needed: a new `agent` with the same classifier and Kind.
+2. Give it **copies of the outer component's ports** (same interfaces). Don't copy its subcomponents; the
+   internals exist only in the original.
+3. Create `Dependency` connectors with the stereotype **`referenceOf`**, from the copy (source) to the original
+   (target): **component → component, and each port → its original port**
+   (`create_connector(type: "Dependency")`, then `update_connector(stereotype: "referenceOf")`).
+
+How the copy belongs to the using component:
+- Draw the copy **inside** the using component on its AV and connect the ports that are needed, e.g. the outer
+  input port → the input port of the copy.
+- **The reference is part of the decomposition:** create a **Composition** from the copy (part) to the using
+  component (whole), as for any subcomponent, and show the copy in the DV of the using component. The containment
+  rules above apply to it. The original gets no Composition to the using component.
+
+Example: "Weather Station" (AV, DV, CAV) holds references to "Temperature Sensor Chain", "Air Pressure Sensor Chain"
+and "LC Display Chain". In the CAV the original/copy pairs stand side by side, 500 units apart.
+
+### Synchronising references with their original
+
+**(rule from the user)** When a component of the System Construction Kit changes, its references can be brought in
+line with it through the existing `referenceOf` relations: **new ports must be added** to the references, and
+**deleted ports must be deleted** in the references too.
+
+**(rule from the user) Synchronise only when the user asks for it.** Never start it on your own, not even right
+after you changed a component of the System Construction Kit. In that case you may mention that references exist,
+and nothing more.
+
+1. **Find the references.** Read the original (`ea://element/{guid}`): its `Connectors` list the incoming
+   `Dependency` connectors; each source is a reference copy. **(verified)** The list doesn't show stereotypes, so
+   check that the connector is a `referenceOf` before treating the source as a reference.
+2. **Compare the ports** of original and copy (`EmbeddedElements` of both). Match them through the port-to-port
+   `referenceOf` dependencies, not through names (names are usually empty).
+3. **New port** (an original port with no `referenceOf` from this copy): add a port to the copy with the same
+   interface and stereotype `channel`, add the `referenceOf` dependency, and place it on the AV and CAV. Ask how it
+   is to be connected in the using system; don't guess.
+4. **Deleted port** (a copy port **without** a `referenceOf` dependency: deleting the original port removes the
+   dependency with it): delete the copy port; its connections go with it. Before deleting, tell the user which ports
+   and connections will be removed and wait for the confirmation.
+5. Check the AV and CAV images and report what changed, including connections that were lost.
+
+If a second port of the same interface appears, name both ports, in the original and in the copies.
+**(open)** The user only described added and deleted ports. If an interface type or the Kind differs between
+original and copy, report it and ask.
+
+### Component Allocation View (CAV)
+
+**(rule from the user)** A **`<Topic> CAV`** diagram (e.g. "Weather Station CAV") shows the reference components
+**together with their originals**, so that it is visible which component references which. It belongs to the
+"Diagrams" package of the using component's abstraction level.
+
+- **Diagrams show only elements of their own abstraction level.** The CAV is the **only** exception within an
+  abstraction level: only it may show components from several abstraction levels together. Never put an element
+  of another abstraction level on an AV or DV; use a reference copy there.
+- Create it like the other FMC4SE diagrams and place each copy and its original with their outer ports. The
+  `referenceOf` dependencies then show on their own.
+- **(verified, user's preference) Layout:** the **original on top** (`300, -50, 260 x 100`), the **copy below**
+  (`300, -270, 260 x 100`), so the dependency arrows **point upwards**. Ports at `left = 293` and `553`, at the
+  same position within both components, so the dependencies run straight. Output port labels: `labelOffsetX` `22`.
+
+## Effect chain architecture of a system (Wirkkettenarchitektur)
+
+**(pattern confirmed by the user)** A mechatronic system can be modeled in the logical architecture as a
+combination of effect chains and software. Many different systems can be modeled this way.
+
+```
+physical inputs → sensor chains → software (Application) → actuator chains → physical outputs
+```
+
+| Layer | Component (Kind) | Interfaces |
+|---|---|---|
+| Input side | one sensor chain per physical input (`Chain`) | physical quantity → software value |
+| Link | `Application` (`Software`) | one input port per sensor value, one output port per actuator value |
+| Output side | one actuator chain per physical output (`Chain`) | software value → physical effect |
+
+- To the outside the system has **only physical interfaces**. Between the chains and the `Application` there are
+  only software values; the transition between software and hardware stays inside the chains (`Register`).
+- Each chain is modeled once as its own `fctsys` and used in the system through a **reference copy**, so it can be
+  reused in other systems and exchanged as long as its ports stay the same.
+- The system component has Kind `Chain` in the test model.
+- **(from the user)** Reusable system components that are referenced can be collected in a common package titled
+  **`System Construction Kit`**. Their `fctsys` packages move there unchanged (`move_package` keeps GUIDs,
+  connectors and diagrams, so existing references stay valid). Systems that use them stay outside. Example:
+  "FMC Test" → "System Construction Kit" holds the three chains; "Weather Station" lies next to it. Before building
+  a new chain, look there first.
+
+Procedure for a new system:
+1. Ask which physical inputs and outputs the system has and how the software links them.
+2. Search the model for existing chains that fit; build only the missing ones (see "Effect chains").
+3. Create the system's `fctsys` with its outer ports (the physical interfaces).
+4. Add a reference copy for each chain and the `Application` component, with their ports and Compositions.
+5. Connect outer inputs → sensor chains → `Application` → actuator chains → outer outputs.
+6. Create the three views: **AV** (the chain of effects), **DV** (decomposition) and **CAV** (references).
+
+**(verified) AV layout:** inputs on the left, outputs on the right, one row per sensor chain (140 units apart).
+Chain copies `240 x 110`: sensor chains at `left = 190`, `Application` at `510` (`220` wide, tall enough for all
+rows), actuator chains at `810`; system frame `160, -50, 920` wide, `320` high for two rows.
 
 ## Modeling workflow
 
