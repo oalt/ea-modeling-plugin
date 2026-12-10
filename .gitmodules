@@ -2,3 +2,7 @@
 	path = ea-modeling/skills/ea-uml-modeling
 	url = https://github.com/oalt/ea-uml-modeling-skill.git
 	branch = main
+[submodule "ea-modeling/skills/ea-fmc4se-modeling"]
+	path = ea-modeling/skills/ea-fmc4se-modeling
+	url = https://github.com/oalt/ea-fmc4se-modeling-skill.git
+	branch = main
