@@ -1,7 +1,7 @@
 {
   "name": "ea-modeling",
   "version": "0.1.0",
-  "description": "Anbindung der Modellierungsplattform Sparx Systems Enterprise Architect an Claude Code.",
+  "description": "Connects the Sparx Systems Enterprise Architect modeling platform to Claude Code.",
   "author": {
     "name": "oalt"
   },

@@ -1,29 +1,29 @@
 # ea-modeling
 
-Claude Code Plugin zur Anbindung von Sparx Systems Enterprise Architect (EA) über einen eigenen MCP-Server.
+Claude Code plugin which connects Sparx Systems Enterprise Architect (EA) through a dedicated MCP server.
 
-## Struktur
+## Structure
 
 ```
 ea-modeling/
 ├── .claude-plugin/
-│   └── plugin.json    Plugin-Manifest
-├── .mcp.json          MCP-Server-Konfiguration (Entwicklungsversion, siehe unten)
-├── agents/            Subagenten (noch leer)
-├── skills/            Skills (Git-Submodule)
+│   └── plugin.json    Plugin manifest
+├── .mcp.json          MCP server configuration (development version, see below)
+├── agents/            Subagents (still empty)
+├── skills/            Skills (Git submodules)
 └── README.md
 ```
 
-## Entwicklung und Test
+## Development and testing
 
-Zum Entwickeln wird dieser Ordner direkt benutzt, es wird nichts kopiert. Die eingecheckte `.mcp.json`
-startet den MCP-Server aus dem Quellbaum des Repositorys MCP4EA (`dotnet run`, Pfad relativ zu
-`${CLAUDE_PLUGIN_ROOT}`). Sie funktioniert deshalb nur, wenn dieses Plugin als Submodul im Repository
-MCP4EA liegt. Der Server wird bei jedem Start der Sitzung bei Bedarf neu gebaut, ein Aufruf eines
-Build-Skripts ist nicht nötig. Skills und Manifest werden ebenfalls direkt aus diesem Ordner gelesen.
+For development this folder is used directly, nothing is copied. The checked-in `.mcp.json` starts the MCP
+server from the source tree of the MCP4EA repository (`dotnet run`, path relative to
+`${CLAUDE_PLUGIN_ROOT}`). It therefore only works if this plugin is a submodule of the MCP4EA repository.
+The server is rebuilt at the start of each session if needed, no build script has to be called. Skills and
+manifest are read directly from this folder as well.
 
-Einmalig den EaServer bauen und die Windows-Aufgabe registrieren, die ihn bei Bedarf startet
-(im Wurzelverzeichnis von MCP4EA):
+Build the EaServer once and register the Windows scheduled task which starts it on demand
+(in the root directory of MCP4EA):
 
 ```powershell
 dotnet build .\src\MDD4All.MCP4EA.EaServer\src\MDD4All.MCP4EA.EaServer\MDD4All.MCP4EA.EaServer-dev.csproj
@@ -33,11 +33,10 @@ dotnet build .\src\MDD4All.MCP4EA.EaServer\src\MDD4All.MCP4EA.EaServer\MDD4All.M
 .\register-easerver-task.ps1
 ```
 
-**Claude-Desktop-App:** Die Datei `.claude-plugin/marketplace.json` im Wurzelverzeichnis von MCP4EA
-ist ein lokaler Marketplace, der auf diesen Ordner zeigt. Aktiviert wird er in
-`.claude/settings.local.json` über `extraKnownMarketplaces` (Quelle `directory` mit dem Pfad des
-Wurzelverzeichnisses) und `enabledPlugins` (`ea-modeling@mcp4ea-dev`). Danach eine neue Sitzung im
-Wurzelverzeichnis starten.
+**Claude desktop app:** The file `.claude-plugin/marketplace.json` in the root directory of MCP4EA is a local
+marketplace which points to this folder. It is enabled in `.claude/settings.local.json` via
+`extraKnownMarketplaces` (source `directory` with the path of the root directory) and `enabledPlugins`
+(`ea-modeling@mcp4ea-dev`). Then start a new session in the root directory.
 
 **CLI:**
 
@@ -45,13 +44,13 @@ Wurzelverzeichnis starten.
 claude --plugin-dir .\ea-modeling-plugin\ea-modeling
 ```
 
-Mit `/mcp` lässt sich prüfen, ob der MCP-Server verbunden ist.
+Use `/mcp` to check whether the MCP server is connected.
 
-| Änderung an | Wirksam |
+| Change to | Takes effect |
 |---|---|
-| Skill, Manifest | in einer neuen Sitzung |
-| MCP-Server | in einer neuen Sitzung, der Build läuft beim Start. Läuft noch eine andere Sitzung mit diesem Plugin, sind die DLLs gesperrt und der Start schlägt fehl |
-| EaServer | Aufgabe stoppen, neu bauen, Sitzung neu starten |
+| Skill, manifest | in a new session |
+| MCP server | in a new session, the build runs at startup. If another session with this plugin is still running, the DLLs are locked and the start fails |
+| EaServer | stop the task, rebuild, restart the session |
 
 ```powershell
 Stop-ScheduledTask -TaskName MCP4EA-EaServer
@@ -59,7 +58,9 @@ Stop-ScheduledTask -TaskName MCP4EA-EaServer
 
 ## Release
 
-Die Entwicklungsversion ist nicht zur Verteilung gedacht. Ein später angelegtes Skript soll aus diesem
-Ordner eine verteilbare Version erzeugen: eigene `.mcp.json`, die den Server als NuGet-Paket über `dnx`
-startet (benötigt das .NET-10-SDK, Beispiel `"command": "dnx", "args": ["MDD4All.MCP4EA.Server@<Version>", "--yes"]`),
-kopierte Skills ohne Git-Verwaltung und eine gesetzte Versionsnummer.
+The development version is not meant for distribution. The GitHub Action
+`.github/workflows/build.yml` of the MCP4EA repository creates the distributable version from this folder:
+its own `.mcp.json` which starts the server as NuGet package via `dnx` (requires the .NET 10 SDK), the skills
+copied without Git metadata, and the version number from `Version.txt` plus the build number. The package
+contains the EaServer, which the MCP server installs itself. The result is the content of the marketplace
+repository `specificator/mcp4ea-marketplace`.
