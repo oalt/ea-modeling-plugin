@@ -6,3 +6,7 @@
 	path = ea-modeling/skills/ea-fmc4se-modeling
 	url = https://github.com/oalt/ea-fmc4se-modeling-skill.git
 	branch = main
+[submodule "ea-modeling/skills/csharp-datamodel-to-uml"]
+	path = ea-modeling/skills/csharp-datamodel-to-uml
+	url = https://github.com/oalt/csharp-datamodel-to-uml-skill.git
+	branch = main
