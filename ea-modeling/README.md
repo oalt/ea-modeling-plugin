@@ -62,6 +62,16 @@ Stop-ScheduledTask -TaskName MCP4EA-EaServer
 The development version is not meant for distribution. The GitHub Action
 `.github/workflows/build.yml` of the MCP4EA repository creates the distributable version from this folder:
 its own `.mcp.json` which starts the server as NuGet package via `dnx` (requires the .NET 10 SDK), the skills
-copied without Git metadata, and the version number from `Version.txt` plus the build number. The package
+copied without Git metadata, and the version numbers. There are two of them:
+
+| Version | Source | Raise it |
+|---|---|---|
+| Plugin | `Version.txt` plus the build number | automatically with every build |
+| MCP server (NuGet package) | `ServerVersion.txt` | by hand, when the server, the EaServer or one of their libraries changes |
+
+A change of only skills or templates therefore only needs the new marketplace content. After raising
+`ServerVersion.txt`, publish the NuGet package first and then the marketplace content. A version on nuget.org
+cannot be replaced. For local tests with a changed server, also raise the version, because `dnx` keeps a
+package of the same version in its cache. The package
 contains the EaServer, which the MCP server installs itself. The result is the content of the marketplace
 repository `specificator/mcp4ea-marketplace`.
