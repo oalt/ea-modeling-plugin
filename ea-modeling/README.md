@@ -11,6 +11,7 @@ ea-modeling/
 ├── .mcp.json          MCP server configuration (development version, see below)
 ├── agents/            Subagents (still empty)
 ├── skills/            Skills (Git submodules)
+├── templates/         Empty EA models (UML and FMC4SE), copied to start a new model
 └── README.md
 ```
 
